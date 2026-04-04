@@ -1,3 +1,21 @@
 spring:
   application:
     name: sales
+  datasource:
+    url: jdbc:mysql://127.0.0.1:8889/sales_agent
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        show_sql: true
+    show-sql: true
+
+server:
+  port: 8081
+
+groq:
+  api:
+    key: ${GROQ_API_KEY}
