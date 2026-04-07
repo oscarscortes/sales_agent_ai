@@ -1,6 +1,5 @@
 package com.oscar.sales.service;
 
-import com.oscar.sales.entity.Customer;
 import com.oscar.sales.entity.Product;
 import com.oscar.sales.entity.Quote;
 import com.oscar.sales.entity.QuoteItem;
@@ -9,7 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,8 @@ public class QuoteService {
     private final ProductService productService;
     private final CustomerService customerService;
     private final QuoteItemService quoteItemService;
+
+    ObjectMapper objectMapper = new ObjectMapper();
 
     Logger logger = LoggerFactory.getLogger(QuoteService.class);
 
@@ -46,12 +49,12 @@ public class QuoteService {
             logger.info("No active quote found for customer {}, creating new one", userId);
             quote = new Quote();
             quote.setCustomerId(userId);
-            quote.setCreatedAt(ZonedDateTime.now());
+            quote.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
             quote.setStatus(Quote.Status.ACTIVE);
             quote = this.quoteRepository.save(quote);
         }
 
-        Product product = this.productService.findByName(productName);
+        Product product = this.productService.findByNameLike(productName);
 
         if (product == null) {
             return "No encontré el producto " + productName;
@@ -64,6 +67,7 @@ public class QuoteService {
         item.setUnitPrice(product.getBasePrice());
         item.setSubtotal(product.getBasePrice() * quantity);
         item.setQuoteId(quote.getId());
+        item.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
         this.quoteItemService.save(item);
 
         logger.info("Added item to quote {}: {} x {}", quote.getId(), quantity, productName);
@@ -103,7 +107,7 @@ public class QuoteService {
         String productName = (String) args.get("product");
         Integer quantity = (Integer) args.get("quantity");
 
-        Product product = this.productService.findByName(productName);
+        Product product = this.productService.findByNameLike(productName);
 
         QuoteItem item = new QuoteItem();
         item.setProduct(product);
@@ -112,6 +116,7 @@ public class QuoteService {
         item.setUnitPrice(product.getBasePrice());
         item.setSubtotal(product.getBasePrice() * quantity);
         item.setQuoteId(quote.getId());
+        item.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
         this.quoteItemService.save(item);
 
         List<QuoteItem> items = this.quoteItemService.findAllByQuote(quote.getId());
@@ -135,8 +140,10 @@ public class QuoteService {
             quote = new Quote();
             quote.setCustomerId(userId);
             quote.setStatus(Quote.Status.ACTIVE);
-            quote.setCreatedAt(ZonedDateTime.now());
+            quote.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
             this.quoteRepository.save(quote);
+        } else {
+            quote.setModifiedAt(ZonedDateTime.now(ZoneOffset.UTC));
         }
 
         for (Map<String, Object> itemData : items) {
@@ -147,7 +154,7 @@ public class QuoteService {
             String size = (String) itemData.getOrDefault("size", null);
             String operation = (String) itemData.getOrDefault("operation", "add");
 
-            Product product = this.productService.findByName(productName);
+            Product product = this.productService.findByNameLike(productName);
 
             if (product == null) {
                 return "No encontré el producto " + productName;
@@ -195,6 +202,7 @@ public class QuoteService {
             QuoteItem qi = existing.get();
             qi.setQuantity(qi.getQuantity() + quantity);
             qi.setSubtotal(qi.getQuantity() * qi.getUnitPrice());
+            qi.setModifiedAt(ZonedDateTime.now(ZoneOffset.UTC));
             this.quoteItemService.save(qi);
         } else {
             QuoteItem qi = new QuoteItem();
@@ -207,6 +215,7 @@ public class QuoteService {
             qi.setSize(size);
             qi.setUnitPrice(product.getBasePrice());
             qi.setSubtotal(quantity * product.getBasePrice());
+            qi.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
 
             this.quoteItemService.save(qi);
             quote.getItems().add(qi);
@@ -232,6 +241,7 @@ public class QuoteService {
             }
 
             qi.setSubtotal(qi.getQuantity() * qi.getUnitPrice());
+            qi.setModifiedAt(ZonedDateTime.now(ZoneOffset.UTC));
             this.quoteItemService.save(qi);
         }
     }
@@ -294,13 +304,8 @@ public class QuoteService {
                 .map(i -> i.getQuantity() + "x " + i.getProduct().getName())
                 .collect(Collectors.joining("\n"));
 
-        return "🧾 Tu cotización actual:\n" +
-                items +
-                "\nTotal de productos: " + quote.getItems().stream().mapToInt(QuoteItem::getQuantity).sum() +
-                "\nProductos: " + quote.getItems().stream().map(i -> i.getProduct().getName()).collect(Collectors.joining(", ")) +
-                "\nTotal: $" + quote.getTotal() +
-                "\nEstado: " + quote.getStatus() +
-                "\nCreada el: " + quote.getCreatedAt();
+        logger.info(objectMapper.writeValueAsString(quote));
+        return objectMapper.writeValueAsString(quote);
     }
 
     @Transactional
@@ -310,6 +315,7 @@ public class QuoteService {
             return "No tienes cotización activa para cancelar.";
         }
         quote.setStatus(Quote.Status.CANCELLED);
+        quote.setModifiedAt(ZonedDateTime.now(ZoneOffset.UTC));
         this.quoteRepository.save(quote);
         return "He cancelado tu cotización.";
     }

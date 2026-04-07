@@ -22,6 +22,11 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    public Product findByNameLike(String productName) {
+        return this.productRepository.findByNameLikeIgnoreCase(productName);
+    }
+
+    @Transactional(readOnly = true)
     public List<Product> findAllActive() {
         return this.productRepository.findAllByActive(true);
     }

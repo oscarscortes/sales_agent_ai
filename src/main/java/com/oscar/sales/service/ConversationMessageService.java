@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public class ConversationMessageService {
 
     @Transactional(readOnly = true)
     public List<Map<String, String>> getRecentMessages(String userId) {
-        List<ConversationMessage> lastMessages = this.conversationMessageRepository.findAllByUserId(userId, Pageable.ofSize(10));
+        List<ConversationMessage> lastMessages = this.conversationMessageRepository.findAllByUserId(userId, Pageable.ofSize(3));
         List<Map<String, String>> messages = new ArrayList<>();
         for (ConversationMessage msg : lastMessages) {
             String role = msg.getRole() != null ? msg.getRole().name().toLowerCase() : "user";
@@ -41,7 +42,7 @@ public class ConversationMessageService {
         msg.setUserId(userId);
         msg.setRole(ConversationMessage.Role.valueOf(role.toUpperCase()));
         msg.setContent(content);
-        msg.setCreatedAt(ZonedDateTime.now());
+        msg.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
         this.conversationMessageRepository.save(msg);
     }
 }

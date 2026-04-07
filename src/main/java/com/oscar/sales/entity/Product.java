@@ -25,6 +25,9 @@ public class Product {
     @Column(name = "created_at")
     private ZonedDateTime createdAt;
 
+    @Column(name = "modified_at")
+    private ZonedDateTime modifiedAt;
+
     public String getId() {
         return id;
     }
@@ -63,6 +66,14 @@ public class Product {
 
     public void setCreatedAt(ZonedDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public  ZonedDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public void setModifiedAt(ZonedDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
     }
 
     @Override

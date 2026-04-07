@@ -41,6 +41,12 @@ public class FunctionRouterService {
             case "cancel_quote":
                 return this.quoteService.cancelQuote(userId);
 
+            case "order_status":
+                return this.orderService.getOrderStatusSummary(args);
+
+            case "orders_by_customer":
+                return this.orderService.getOrdersByCustomerIdSummary(userId);
+
             default:
                 return "No entendí la solicitud";
         }

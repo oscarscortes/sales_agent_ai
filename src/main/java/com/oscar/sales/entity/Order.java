@@ -11,8 +11,15 @@ public class Order {
 
     public enum Status {
         CREATED,
+        PAID_PENDING,
+        PENDING_DELIVERY,
         DELIVERED,
-        CANCELLED
+        CANCELLED,
+        RETURNED,
+        REFUNDED,
+        FAILED,
+        PROCESSING,
+        ON_HOLD
     }
 
     @Id
@@ -39,6 +46,9 @@ public class Order {
 
     @Column(name = "created_at")
     private ZonedDateTime createdAt;
+
+    @Column(name = "modified_at")
+    private ZonedDateTime modifiedAt;
 
     public String getId() {
         return id;
@@ -102,6 +112,14 @@ public class Order {
 
     public void setCreatedAt(ZonedDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public ZonedDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public void setModifiedAt(ZonedDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
     }
 
     @Override

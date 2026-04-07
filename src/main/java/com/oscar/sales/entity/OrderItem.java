@@ -2,6 +2,7 @@ package com.oscar.sales.entity;
 
 import jakarta.persistence.*;
 
+import java.time.ZonedDateTime;
 import java.util.Objects;
 
 @Entity
@@ -36,6 +37,9 @@ public class OrderItem {
     private Double unitPrice;
 
     private Double subtotal;
+
+    @Column(name = "created_at")
+    private ZonedDateTime createdAt;
 
     public String getId() {
         return id;
@@ -115,6 +119,14 @@ public class OrderItem {
 
     public void setSubtotal(Double subtotal) {
         this.subtotal = subtotal;
+    }
+
+    public ZonedDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(ZonedDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     @Override

@@ -1,7 +1,9 @@
 package com.oscar.sales.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.time.ZonedDateTime;
 import java.util.Objects;
 
 @Entity
@@ -17,6 +19,7 @@ public class QuoteItem {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "quote_id", referencedColumnName = "id", insertable = false, updatable = false)
+    @JsonIgnore
     private Quote quote;
 
     @Column(name = "product_id")
@@ -36,6 +39,12 @@ public class QuoteItem {
     private Double unitPrice;
 
     private Double subtotal;
+
+    @Column(name = "created_at")
+    private ZonedDateTime createdAt;
+
+    @Column(name = "modified_at")
+    private ZonedDateTime modifiedAt;
 
     public String getId() {
         return id;
@@ -115,6 +124,22 @@ public class QuoteItem {
 
     public void setSubtotal(Double subtotal) {
         this.subtotal = subtotal;
+    }
+
+    public ZonedDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(ZonedDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public ZonedDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public void setModifiedAt(ZonedDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
     }
 
     @Override

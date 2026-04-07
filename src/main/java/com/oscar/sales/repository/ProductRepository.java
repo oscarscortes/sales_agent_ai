@@ -11,4 +11,6 @@ public interface ProductRepository extends JpaRepository<Product, String> {
     Product findByName(String name);
 
     List<Product> findAllByActive(boolean active);
+
+    Product findByNameLikeIgnoreCase(String name);
 }

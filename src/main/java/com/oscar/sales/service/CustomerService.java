@@ -5,6 +5,9 @@ import com.oscar.sales.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+
 @Service
 public class CustomerService {
 
@@ -32,6 +35,7 @@ public class CustomerService {
                 .orElseGet(() -> {
                     Customer newCustomer = new Customer();
                     newCustomer.setPhone(userId);
+                    newCustomer.setCreatedAt(ZonedDateTime.now(ZoneOffset.UTC));
                     return this.customerRepository.save(newCustomer);
                 });
     }

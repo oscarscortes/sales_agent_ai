@@ -51,6 +51,9 @@ public class Quote {
     @OneToMany(mappedBy = "quote")
     private List<QuoteItem> items = new ArrayList<>();
 
+    @Column(name = "modified_at")
+    private ZonedDateTime modifiedAt;
+
     public String getId() {
         return id;
     }
@@ -113,6 +116,14 @@ public class Quote {
 
     public void setItems(List<QuoteItem> items) {
         this.items = items;
+    }
+
+    public ZonedDateTime getModifiedAt() {
+        return modifiedAt;
+    }
+
+    public void setModifiedAt(ZonedDateTime modifiedAt) {
+        this.modifiedAt = modifiedAt;
     }
 
     @Override

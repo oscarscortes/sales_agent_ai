@@ -2,9 +2,7 @@ package com.oscar.sales.service;
 
 import com.oscar.sales.entity.LlmResponse;
 import com.oscar.sales.entity.ResponseAi;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -35,7 +33,8 @@ public class LlmService {
                 "model", "llama-3.1-8b-instant",
                 "messages", List.of(Map.of("role", "user", "content", messages)),
                 "functions", getFunctions(),
-                "function_call", "auto"
+                "function_call", "auto",
+                "temperature", 0.7
         );
         try {
             ResponseAi responseAi = llmClient.callLlm(url, body, headers, ResponseAi.class);
@@ -93,7 +92,7 @@ public class LlmService {
         }
     }
 
-    public static List<Map<String, Object>> getFunctions() {
+    private List<Map<String, Object>> getFunctions() {
         return List.of(
                 Map.of(
                         "name", "create_or_update_quote",
@@ -172,6 +171,28 @@ public class LlmService {
                 Map.of(
                         "name", "cancel_quote",
                         "description", "Consulta y cancela la cotización activa de un usuario, si no tiene una cotización activa, responde que no tiene cotización activa",
+                        "parameters", Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "userId", Map.of("type", "string")
+                                ),
+                                "required", List.of("userId")
+                        )
+                ),
+                Map.of(
+                        "name", "order_status",
+                        "description", "Consulta el estado, resumen, información de un pedido u orden específico por su ID",
+                        "parameters", Map.of(
+                                "type", "object",
+                                "properties", Map.of(
+                                        "orderId", Map.of("type", "string")
+                                ),
+                                "required", List.of("orderId")
+                        )
+                ),
+                Map.of(
+                        "name", "orders_by_customer",
+                        "description", "Consulta las órdenes o pedidos confirmados de un cliente por su ID",
                         "parameters", Map.of(
                                 "type", "object",
                                 "properties", Map.of(
