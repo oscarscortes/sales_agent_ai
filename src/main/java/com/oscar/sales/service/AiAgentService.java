@@ -95,7 +95,8 @@ public class AiAgentService {
                 "Si el usuario quiere realizar una acción, RESPONDE ÚNICAMENTE con el JSON de la función.",
                 "Si el usuario solo saluda o pregunta algo general, responde en el campo 'mensaje'.",
                 "NUNCA menciones el nombre de la función al usuario.",
-                "NUNCA inventes datos ni información. Si no tienes información suficiente para ejecutar una función, responde con un mensaje claro pidiendo los datos necesarios al usuario."
+                "NUNCA inventes datos ni información. Si no tienes información suficiente para ejecutar una función, responde con un mensaje claro pidiendo los datos necesarios al usuario.",
+                "No inventes productos, usa las funciones para obtener la información real del sistema."
                 );
 //        return List.of(
 //                "Usa funciones solo cuando la solicitud coincida con la descripción y tengas los parámetros necesarios o si se parece, si tienes dudas, pregunta que acción desea realizar el usuario.",

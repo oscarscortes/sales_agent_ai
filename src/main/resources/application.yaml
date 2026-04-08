@@ -19,3 +19,8 @@ server:
 groq:
   api:
     key: ${GROQ_API_KEY}
+
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN}
+    username: ${TELEGRAM_BOT_USERNAME}
