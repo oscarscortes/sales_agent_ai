@@ -2,7 +2,7 @@
 
 ## Descripción General
 
-Sales AI Agent es una API backend en Java (Spring Boot) que implementa un **agente conversacional de ventas**. El agente puede interactuar con usuarios (por ejemplo, vía WhatsApp), entender sus solicitudes, consultar y modificar información de productos, cotizaciones y pedidos, y ejecutar funciones del backend usando modelos LLM (OpenAI, Groq, Ollama, etc.).
+Sales AI Agent es una API backend en Java (Spring Boot) que implementa un **agente conversacional de ventas**. El agente puede interactuar con usuarios (por ejemplo, vía Telegram), entender sus solicitudes, consultar y modificar información de productos, cotizaciones y pedidos, y ejecutar funciones del backend usando modelos LLM (OpenAI, Groq, Ollama, etc.).
 
 ---
 
@@ -43,7 +43,9 @@ src/main/java/com/oscar/sales/
 │   ├── OrderService.java
 │   ├── ProductService.java
 │   ├── QuoteItemService.java
-│   └── QuoteService.java
+│   ├── QuoteService.java
+│   ├── TelegramBot.java
+│   └── TelegramBotConfig.java
 │
 ├── utils/              # Utilidades (ej: PromptBuilder)
 │
@@ -144,6 +146,32 @@ POST /api/chat
 - **Errores de base de datos:** Asegúrate de que los campos de las entidades coincidan en tipo y longitud con la base de datos.
 
 ---
+
+## Pasos para ejecutar:
+
+1. Clona el repositorio y abre el proyecto en tu IDE.
+2. Configura la conexión a tu base de datos en `application.yaml`.
+3. Agrega tus claves de API para los modelos LLM en `application.yaml`.
+4. Ejecuta la aplicación Spring Boot.
+5. Prueba el endpoint `/api/chat` con un cliente HTTP (Postman, curl, etc.).
+6. Puedes también probar con un bot de Telegram asignando las variables de entorno necesarias para la integración.
+
+**Con Docker:**
+1. Construye la imagen: `docker build -t sales-ai-agent .`
+2. Exporta las variables de entorno necesarias (DB, API keys).
+3. Ejecuta el contenedor: `docker run -p 8080:8080 --env-file .env sales-ai-agent`
+4. Prueba el endpoint `/api/chat` como se indicó anteriormente.
+
+**Con Docker Compose:**
+1. Usa el archivo `docker-compose.yml` con la configuración de tu base de datos
+2. Ejecuta: `docker-compose up`
+3. Prueba el endpoint `/api/chat` como se indicó anteriormente.
+
+## Futuras Mejoras Planificadas
+- Rol de administrador para gestionar productos, cotizaciones y pedidos.
+- Reportes de ventas y actividad del agente.
+- Control de inventario en tiempo real.
+- Soporte para múltiples canales (WhatsApp, Telegram, etc.).
 
 ## Licencia
 

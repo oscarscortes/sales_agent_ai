@@ -1,0 +1,33 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: sales-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sales_agent
+    ports:
+      - "8891:3306"
+    volumes:
+      - ./sales_agent.sql:/docker-entrypoint-initdb.d/sales_agent.sql:ro
+    command: --default-authentication-plugin=mysql_native_password
+
+  app:
+    build: .
+    container_name: sales-app
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/sales_agent?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME}
+    ports:
+      - "8090:8090"
+    restart: always
+    command: ["java", "-jar", "/app.jar"]
+    working_dir: /app
+

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -35,11 +36,23 @@ public class ProductService {
     public String findAllActiveResponse() {
         List<Product> products = this.findAllActive();
         StringBuilder sb = new StringBuilder();
-        sb.append("Estos son los productos disponibles:\n");
-        for (Product product : products) {
-            sb.append("- ").append(product.getName()).append(": $").append(product.getBasePrice()).append("\n");
+        sb.append("{\"productos\":[");
+        for (int i = 0; i < products.size(); i++) {
+            Product product = products.get(i);
+            sb.append("{\"nombre\":\"").append(product.getName())
+                    .append("\",\"precio\":").append(product.getBasePrice()).append("}");
+            if (i < products.size() - 1) {
+                sb.append(",");
+            }
         }
+        sb.append("]}");
         return sb.toString();
+
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Product> findById(String id) {
+        return this.productRepository.findById(id);
     }
 
 }

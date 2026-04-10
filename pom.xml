@@ -11,7 +11,7 @@
 	<groupId>com.oscar</groupId>
 	<artifactId>sales</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
+	<name>sales-agent</name>
 	<description/>
 	<url/>
 	<licenses>
@@ -73,6 +73,7 @@
 	</dependencies>
 
 	<build>
+        <finalName>${project.name}</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

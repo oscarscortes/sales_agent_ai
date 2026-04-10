@@ -7,6 +7,7 @@ import com.oscar.sales.entity.QuoteItem;
 import com.oscar.sales.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
@@ -20,12 +21,16 @@ public class OrderService {
     private final QuoteService quoteService;
     private final OrderItemService orderItemService;
     private final CustomerService customerService;
+    private final ProductService productService;
+    private final ObjectMapper objectMapper;
 
-    public OrderService(OrderRepository orderRepository, QuoteService quoteService, OrderItemService orderItemService, CustomerService customerService) {
+    public OrderService(OrderRepository orderRepository, QuoteService quoteService, OrderItemService orderItemService, CustomerService customerService, ProductService productService, ObjectMapper objectMapper) {
         this.orderRepository = orderRepository;
         this.quoteService = quoteService;
         this.orderItemService = orderItemService;
         this.customerService = customerService;
+        this.productService = productService;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional
@@ -83,10 +88,33 @@ public class OrderService {
             return "No se encontró un pedido con el ID " + orderId;
         }
         List<OrderItem> items = this.orderItemService.findAllByOrderId(orderId);
-        return "El estado de tu pedido es: " + order.getStatus() + ". Detalles del pedido: " + items.stream()
-                .map(item -> item.getProduct().getName() + " x" + item.getQuantity())
-                .reduce((a, b) -> a + ", " + b)
-                .orElse("No hay productos en este pedido.");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Estado del pedido:");
+        sb.append("\n- ID: ").append(order.getId());
+        sb.append("\n- Total: $").append(order.getTotal());
+        sb.append("\n- Estado: ").append(order.getStatus());
+        sb.append("\n- Fecha: ").append(order.getCreatedAt());
+        sb.append("\nProductos:");
+        if (items.isEmpty()) {
+            sb.append("\n  No hay productos en este pedido.");
+        } else {
+            for (OrderItem item : items) {
+                String productName = "Producto desconocido";
+                if (item.getProductId() != null) {
+                    var productOpt = this.productService.findById(item.getProductId());
+                    if (productOpt.isPresent()) {
+                        productName = productOpt.get().getName();
+                    }
+                }
+                sb.append("\n  - ")
+                  .append(productName)
+                  .append(" x").append(item.getQuantity());
+                if (item.getColor() != null) sb.append(", Color: ").append(item.getColor());
+                if (item.getSize() != null) sb.append(", Talla: ").append(item.getSize());
+                sb.append(", Subtotal: $").append(item.getSubtotal());
+            }
+        }
+        return sb.toString();
     }
 
     public String getOrdersByCustomerIdSummary(String customerId) {
